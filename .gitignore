@@ -1,4 +1,16 @@
-.Rproj.user
-.Rhistory
+# Created when steps 01-06 run; anyone can regenerate them
+04_intermediate_data/
+05_cleaned_data/
+
+# Large input files (over 50 MB) are not stored in Git; they are supplied separately
+01_raw_data/DDR Patente_Regionaldaten GESIS_final.csv
+02_reference_data/historical_ddr_location_evidence.csv
+
+# Local Python, IDE and R files
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.Rproj.user/
 .RData
-.Ruserdata
+.Rhistory
