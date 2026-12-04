@@ -6,13 +6,13 @@ municipalities and Kreise of 31 December 2025.
 
 ## Large input files
 
-Two input files are too large for the Git repository and are supplied separately. Put them here
+The input file is too large for the Git repository and  supplied separately. Put them here
 before running the steps:
 
 | File | Size | Place it in |
 |---|---:|---|
 | `DDR Patente_Regionaldaten GESIS_final.csv` | 244 MB | `01_raw_data/` |
-| `historical_ddr_location_evidence.csv` | 99 MB | `02_reference_data/` |
+
 
 If a file is missing, the step that needs it stops and names the file.
 
