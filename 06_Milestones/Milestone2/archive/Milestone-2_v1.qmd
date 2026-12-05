@@ -1,0 +1,237 @@
+---
+title: "Where and when did the GDR invent?"
+subtitle: "Milestone 2: The data set"
+author: "Like He"
+date: today
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+```{r}
+#| label: setup
+library(here)
+library(data.table)
+library(arrow)
+library(sf)
+library(ggplot2)
+
+patents     <- read_parquet(here("output/patents.parquet")) |> as.data.table()
+pat_bezirk  <- read_parquet(here("output/patent_bezirk.parquet")) |> as.data.table()
+bezirk_year <- read_parquet(here("output/bezirk_year.parquet")) |> as.data.table()
+bezirke     <- st_read(here("output/bezirk_1989.gpkg"), quiet = TRUE)
+
+N   <- nrow(patents)
+cov <- function(n) sprintf("%s of %s unique patents (%.0f%%)",
+                           format(n, big.mark = ","), format(N, big.mark = ","), 100 * n / N)
+src <- "Data: GDR patent database (Hipp et al. 2024); BKG."
+wrap <- function(x) paste(strwrap(x, 85), collapse = "\n")
+theme_set(theme_minimal(base_size = 12) +
+            theme(plot.caption = element_text(hjust = 0, colour = "grey40"),
+                  panel.grid.minor = element_blank()))
+```
+
+# Source
+
+| | |
+|---|---|
+| Patent data | Comprehensive Patent Database of the GDR [@hipp2024], GESIS, <https://doi.org/10.7802/2448>, downloaded October 2026 |
+| Patent texts and scans | `recherchierbarertexturl` (extracted text) and `pdfurl` (scan) in the database, hosted by DEPATISnet (DPMA) |
+| Boundaries | BKG, historical administrative boundaries (VG-Hist) of 31.12.1989 |
+
+**Sample period and units.** The sample covers patents with an application date between 1 January 1950 and 2 October 1990, the day before German reunification. The application date is used because it is closest to the time of invention. Each unique patent appears once; each Bezirk (14 Bezirke and East Berlin) appears once per year and once per decade.
+
+**From records to unique patents.** The database has 286,478 records, which correspond to 261,822 unique patents, because up to three documents of the same patent family are included [@hipp2024]. Keeping applications from 1 January 1950 to 2 October 1990 leaves 281,852 records. Merging documents of the same patent gives `r format(N, big.mark = ",")` unique patents.
+
+**Reliability.** The database was cleaned manually by its authors [@hipp2024]. Names and addresses of inventors and applicants were extracted from the patent texts and checked against the scans for a sample of patents. Places were matched to the 1989 municipalities and Bezirke without fuzzy matching; Berlin is treated as East Berlin unless a document states West Berlin. 23 records whose publication date preceded the application date were checked against the scans and corrected.
+
+## Variables
+
+| Variable | Description | Level | Unit |
+|---|---|---|---|
+| `share` | Share of all located patents of the decade | Bezirk × decade | % |
+| `patents_next` | Patents in the following decade | Bezirk × decade | count |
+| `rta` | Share of an IPC section in the Bezirk divided by its share in the GDR | Bezirk × IPC section × decade | ratio (1 = GDR average) |
+| `n_spec` | Number of IPC sections with RTA > 1 | Bezirk × decade | count (0–8) |
+| `applicant_type` | Foreign applicant, inventor as applicant, Kombinat, VEB, academy/university/institute, other GDR organisation; classified from applicant names | patent | category |
+| `n_inventors` | Number of named inventors | patent | count |
+| `n_applicants` | Number of named applicants or holders | patent | count |
+| `inv_located` | At least one inventor located in a GDR Bezirk | patent | dummy (0/1) |
+| `app_located` | At least one applicant located in a GDR Bezirk | patent | dummy (0/1) |
+| `ipc_section` | Main IPC section (A–H) | patent | category |
+| `lag` | Publication year minus application year | patent | years |
+
+Bezirk-level variables count patents at the inventor's location with fractional counting: a patent with inventors in two Bezirke counts one half in each.
+
+## Geographical coverage
+
+| Geographical level | Any party | Inventors | Applicants / holders | Both |
+|---|---:|---:|---:|---:|
+| GDR, municipality | 163,269 | 126,403 | 140,352 | 103,486 |
+| GDR, Kreis or finer | 163,418 | 126,546 | 140,466 | 103,594 |
+| GDR, Bezirk or finer | 164,098 | 127,275 | 140,915 | 104,092 |
+
+: Located publication records by party and administrative level. Counts refer to the 281,852 publication records before documents of the same patent family are merged. {#tbl-coverage}
+
+# Table one
+
+```{r}
+#| label: tbl-one
+#| tbl-cap: "Summary statistics by decade of application: original GESIS records (Panel A) and cleaned unique patents (Panel B). The 1980s include applications up to 2 October 1990."
+raw <- read_parquet(here("output/raw_records.parquet")) |> as.data.table()
+decade_of <- function(y) fcase(y %between% c(1950, 1959), "1950s", y %between% c(1960, 1969), "1960s",
+                               y %between% c(1970, 1979), "1970s", y %between% c(1980, 1990), "1980s")
+raw[, decade := decade_of(app_year)]
+patents[, decade := decade_of(app_year)]
+
+summ <- function(dt, vars, panel) {
+  rbindlist(lapply(names(vars), function(v) {
+    r <- dt[!is.na(decade), {
+      x <- as.numeric(get(vars[[v]]))
+      list(Obs. = sum(!is.na(x)), Min = min(x, na.rm = TRUE), Max = max(x, na.rm = TRUE),
+           Mean = mean(x, na.rm = TRUE), NAs = sum(is.na(x)))
+    }, by = decade]
+    long <- melt(r, id.vars = "decade", variable.name = "Statistic", variable.factor = FALSE)
+    out <- dcast(long, Statistic ~ decade, value.var = "value")
+    out[, Statistic := factor(Statistic, c("Obs.", "Min", "Max", "Mean", "NAs"))]
+    setorder(out, Statistic)
+    out[, `:=`(Panel = panel, Variable = v)]
+  }))
+}
+tab <- rbind(
+  summ(raw, c(`Publication lag (years)` = "lag", `Inventors per record` = "n_inventors",
+              `Municipality code given (0/1)` = "has_gemeinde"),
+       "A. Original GESIS table (one row per record)"),
+  summ(patents, c(`Publication lag (years)` = "lag", `Inventors per patent` = "n_inventors",
+                  `Inventor located (0/1)` = "inv_located",
+                  `Inventor and applicant separate (0/1)` = "separate"),
+       "B. Cleaned data (one row per unique patent)"))
+fmt <- function(x, st) fifelse(st %in% c("Obs.", "NAs"), format(round(x), big.mark = ","),
+                               formatC(x, format = "f", digits = 2))
+for (d in c("1950s", "1960s", "1970s", "1980s")) tab[, (d) := fmt(get(d), as.character(Statistic))]
+tab[, Variable := fifelse(Statistic == "Obs.", Variable, "")]
+tab[, Panel := fifelse(Variable != "" & !duplicated(Panel), Panel, "")]
+knitr::kable(tab[, .(Panel, Variable, Statistic, `1950s`, `1960s`, `1970s`, `1980s`)],
+             align = "lllrrrr", col.names = c("", "Variable", "", "1950s", "1960s", "1970s", "1980s"))
+```
+
+*Separate* is defined only for patents where both an inventor and an applicant are located, so its NAs are patents with a missing location on either side. In the original table, `gemeinde_*` codes are available only for 1989 and 1990 [@hipp2024]; negative or very large lags in Panel A are corrected in Panel B with the manual checks of `01_raw_data/reviewed_inputs/date_corrections.csv`.
+
+# Descriptive statistics
+
+## Patents over time
+
+```{r}
+#| label: fig-years
+#| fig-cap: "Unique patents per application year, by IPC section"
+#| fig-width: 8
+#| fig-height: 4
+d <- patents[app_year %between% c(1950, 1990) & !is.na(ipc_section), .N, by = .(app_year, ipc_section)]
+ggplot(d, aes(app_year, N, fill = ipc_section)) +
+  geom_area(colour = "white", linewidth = 0.2) +
+  scale_fill_viridis_d(option = "mako", direction = -1) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(x = "Application year", y = "Unique patents", fill = "IPC section",
+       caption = wrap(paste0("Covers ", cov(nrow(patents[!is.na(ipc_section)])), ". ", src)))
+```
+
+## Distribution of key variables
+
+```{r}
+#| label: fig-hist
+#| fig-cap: "Inventors per patent and years from application to publication"
+#| fig-width: 8
+#| fig-height: 3.5
+h <- rbind(patents[n_inventors > 0, .(var = "Inventors per patent", x = pmin(n_inventors, 10))],
+           patents[lag %between% c(0, 15), .(var = "Publication lag (years)", x = lag)])
+ggplot(h, aes(x)) +
+  geom_histogram(binwidth = 1, fill = "#2C7FB8", colour = "white") +
+  facet_wrap(~var, scales = "free") +
+  scale_y_continuous(labels = scales::comma) +
+  labs(x = NULL, y = "Unique patents",
+       caption = wrap(paste("Inventors capped at 10. Lag 0–15 years.", src)))
+```
+
+## Located addresses over time
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "Share of patents with a located GDR inventor, by application year"
+#| fig-width: 8
+#| fig-height: 3.5
+d <- patents[app_year %between% c(1950, 1990), .(share = mean(inv_located)), by = app_year]
+ggplot(d, aes(app_year, share)) +
+  geom_line(colour = "#2C7FB8", linewidth = 1) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(x = "Application year", y = NULL, caption = wrap(paste0("Base: all ", cov(N), ". ", src)))
+```
+
+## Maps by decade
+
+```{r}
+#| label: map-data
+bezirk_year[, decade := paste0(floor(app_year / 10) * 10, "s")]
+dec <- bezirk_year[app_year <= 1989, .(patents = sum(patents), pop = pop_1989[1]), by = .(bezirk, decade)]
+dec[, per_100k := 1e5 * patents / pop]
+m <- merge(bezirke, dec, by = "bezirk")
+map_cap <- wrap(paste0("Inventor location, fractional counting. Covers ",
+                       cov(sum(patents$inv_located)), ". ", src))
+draw_map <- function(var, title) {
+  ggplot(m) +
+    geom_sf(aes(fill = .data[[var]]), colour = "white", linewidth = 0.2) +
+    facet_wrap(~decade, nrow = 1) +
+    scale_fill_viridis_c(option = "mako", direction = -1, labels = scales::comma) +
+    labs(fill = title, caption = map_cap) +
+    theme_void() +
+    theme(legend.position = "bottom", legend.key.width = unit(1.8, "cm"),
+          plot.caption = element_text(hjust = 0, colour = "grey40"))
+}
+```
+
+```{r}
+#| label: fig-map-levels
+#| fig-cap: "Patents per Bezirk by decade"
+#| fig-width: 9
+#| fig-height: 3.8
+draw_map("patents", "Patents")
+```
+
+```{r}
+#| label: fig-map-pc
+#| fig-cap: "Patents per 100,000 inhabitants by Bezirk and decade (population of 31.12.1989)"
+#| fig-width: 9
+#| fig-height: 3.8
+draw_map("per_100k", "Patents per 100,000 inhabitants")
+```
+
+## Scatter plot: persistence across decades
+
+```{r}
+#| label: fig-scatter
+#| fig-cap: "Share of a Bezirk in one decade against its share in the previous decade"
+#| fig-width: 6
+#| fig-height: 4.5
+s <- bezirk_year[app_year <= 1989, .(n = sum(patents)), by = .(bezirk, decade)]
+s[, share := n / sum(n), by = decade]
+setorder(s, bezirk, decade)
+s[, share_prev := shift(share), by = bezirk]
+ggplot(s[!is.na(share_prev)], aes(share_prev, share, colour = decade)) +
+  geom_abline(linetype = "dashed", colour = "grey60") +
+  geom_point(size = 2.5) +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(x = "Share in previous decade", y = "Share in decade", colour = NULL,
+       caption = wrap(paste("Each point is a Bezirk. Dashed line: no change.", src)))
+```
+
+No instrument and no difference-in-differences design are used, so the instrument graph and the parallel-trends graph do not apply.
+
+# References {.unnumbered}
