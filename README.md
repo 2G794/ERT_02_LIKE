@@ -85,4 +85,4 @@ At the end, step 06 prints the report's GDR coverage table and confirms that the
 | `inventor_county_to_modern_2025-12-31.csv` | patent × inventor Kreis | 2025 Kreis, else Bundesland |
 | `applicant_holder_county_to_modern_2025-12-31.csv` | patent × applicant/holder Kreis | 2025 Kreis, else Bundesland |
 
-The column `match_method` states how each row was matched (official crosswalk, exact name, Kreis of the matched municipality, or Bundesland fallback). No fuzzy matching is used.
+
