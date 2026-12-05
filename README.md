@@ -60,10 +60,3 @@ identical to the reference run (`expected_sha256.json`).
 The column `match_method` states how each row was matched (official crosswalk, exact name, Kreis of
 the matched municipality, or Bundesland fallback). No fuzzy matching is used.
 
-## Notes
-
-- No OCR is run and nothing is downloaded. Step 03 uses saved manual review results only.
-- The historical DDR locations come from `02_reference_data/historical_ddr_location_evidence.csv`,
-  which records decisions made in earlier project stages (see `02_reference_data/README.md`).
-- The report's coverage figures are counted on the 1989 geography before step 06. They are not the
-  row counts of the final tables.
