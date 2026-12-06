@@ -1,0 +1,205 @@
+---
+title: "Where and when did the GDR invent?"
+subtitle: "Milestone 3: Econometric approach"
+author: "Like He"
+date: today
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+# Research questions
+
+The study describes where and when inventions were made in the German Democratic Republic (GDR) between 1950 and 1990. It is exploratory and descriptive and makes no causal claim. It asks three questions:
+
+- **RQ1 – Spatial distribution.** Where was patenting concentrated, and how did the regional distribution change over time?
+- **RQ2 – Technological specialisation.** Did Bezirke specialise in different technologies, and is specialisation related to later patenting?
+- **RQ3 – Where patents were registered.** Were patents of Kombinate more often registered outside the Bezirk where they were invented than patents of other applicants, and did this change over time?
+
+# Economic model of reference
+
+The reference model is the regional knowledge production function [@acs2002]:
+
+$$
+\log(K) = \alpha + \beta \log(R) + \gamma \log(U) + \delta \log(Z) + \varepsilon
+$$
+
+where $K$ is a proxy for knowledge (either patents or innovation counts), $R$ is industry R&D and $U$ is university research; $Z$ typically includes a measure of the concentration of a given activity, and $\varepsilon$ is a stochastic error term. In this study, $K$ is the number of patents of a Bezirk, $U$ includes the universities and the institutes of the Academy of Sciences, and $Z$ includes the concentration of industry.
+
+Three features of the GDR shape how we use this model:
+
+1.  **Inputs were allocated by the state.** Research followed a supply-side "technology push" model: the production plan set the goals of research, and R&D projects were assigned to enterprises from above [@hipp2024jtt]. The location of plants was also planned; for example, the state built up heavy industry and shipbuilding in the formerly agrarian north [@fritsch2024].
+2.  **Inputs hardly move.** Universities, institutes and industrial plants stay in the same places for decades. Innovation in East Germany was concentrated in a few hot spots, such as Berlin, Dresden and Jena, that were already centres of innovation before the Second World War [@fritsch2024].
+3.  **Economic patents.** Most GDR inventions were protected by an economic patent (*Wirtschaftspatent*): the state held the right to use the invention, while the inventor was named and received a one-time payment [@wiessner2015; @hipp2024jtt]. Most patents came from Kombinate and the research institutes of the Academy of Sciences [@hipp2024jtt]. Patents therefore mainly reflect research organised by the state and its enterprises.
+
+# Setting
+
+|  |  |
+|----|----|
+| Sample period | Applications from 1 January 1950 to 2 October 1990 |
+| Unique patents | 257,203 |
+| Analysis sample | 113,920 patents with at least one inventor located in a GDR Bezirk (44%) |
+| Regional units | 15: 14 Bezirke and East Berlin (boundaries of 31.12.1989) |
+| Time units | 4 decades (1950s, 1960s, 1970s, 1980s); the 1980s include 1990 |
+| Regional panel | 15 Bezirke × 4 decades = 60 observations; 15 × 8 IPC sections × 4 decades = 480 for RTA |
+
+**Treatment.** The study has no treatment in the causal sense: no policy or experiment was assigned to some Bezirke or patents and not to others, so there is no treatment and control group. Instead, each research question has an explanatory variable and an outcome that are observed in the data:
+
+|   | Dependent variable | Independent variable | Controls | Unit |
+|----|----|----|----|----|
+| RQ1 | Share of GDR patents in the decade | Share in the preceding decade | – | Bezirk × decade |
+| RQ2 | Patents in the following decade | Number of specialised IPC sections (RTA \> 1) in the decade | Bezirk and decade fixed effects | Bezirk × decade |
+| RQ3 | Inventor and applicant in different Bezirke (0/1) | Applicant is a Kombinat (0/1) | Number of inventors, IPC section, decade | Patent |
+
+Bezirk-level variables count patents with fractional counting: a patent with inventors in two Bezirke counts one half in each.
+
+@tbl-rq3 shows the sample of RQ3 and the share of patents whose inventors and applicant are in different Bezirke.
+
+```{r}
+#| label: tbl-rq3
+#| tbl-cap: "RQ3 sample: patents with both an inventor and an applicant located in a GDR Bezirk, and share with inventors and applicant in different Bezirke"
+library(here)
+library(dplyr)
+library(stringr)
+library(tidyr)
+library(arrow)
+
+patents         <- read_parquet(here("06_Data_Analysis/02_output/patents.parquet"))
+inventor_bezirk <- read_parquet(here("06_Data_Analysis/02_output/inventor_bezirk.parquet"))
+
+# Bezirk of the applicants (Python step 06)
+applicant_bezirk <- data.table::fread(
+  here("05_cleaned_data/applicant_holder_county_to_modern_2025-12-31.csv"),
+  select = c("veroeffentlichungsnummer", "DDR_Bezirk_1989"),
+  colClasses = "character", encoding = "UTF-8") |>
+  as_tibble() |>
+  filter(DDR_Bezirk_1989 != "") |>
+  mutate(patent = str_remove(veroeffentlichungsnummer, "[A-Z][0-9]?$")) |>
+  distinct(patent, bezirk = DDR_Bezirk_1989)
+
+# patents with both sides located; "same" if they share at least one Bezirk
+both <- intersect(inventor_bezirk$patent, applicant_bezirk$patent)
+same <- inner_join(inventor_bezirk, applicant_bezirk, by = c("patent", "bezirk")) |>
+  distinct(patent) |>
+  pull()
+
+rq3 <- patents |>
+  filter(patent %in% both) |>
+  mutate(separate = !(patent %in% same),
+         group    = case_when(applicant_type == "Kombinat" ~ "Kombinat",
+                              applicant_type == "VEB"      ~ "VEB",
+                              TRUE                         ~ "Other applicants"),
+         group    = factor(group, levels = c("Kombinat", "VEB", "Other applicants")))
+
+rq3 |>
+  group_by(group, decade) |>
+  summarize(cell = paste0(format(n(), big.mark = ","), " (",
+                          round(100 * mean(separate), 1), "%)"),
+            .groups = "drop") |>
+  pivot_wider(names_from = decade, values_from = cell, values_fill = "–") |>
+  rename(`Applicant type` = group) |>
+  knitr::kable(align = "lrrrr")
+```
+
+*Cells: number of patents (share with inventors and applicant in different Bezirke). "Other applicants" are inventors who apply themselves, the Academy of Sciences, universities and other organisations. Source: GESIS GDR patent database [@hipp2024]; own calculations.*
+
+# Mechanism
+
+```{mermaid}
+%%| label: fig-mechanism
+%%| fig-cap: "Mechanisms behind the three research questions"
+flowchart LR
+  S[State allocation of R&D,<br>institutes and plants] --> I[Inputs in region<br>industry R&D, university research,<br>concentration of industry]
+  I --> P[Patents of the region]
+  I --> T[Technological specialisation]
+  T --> P
+  P --> P2[Patents in the next decade]
+  K[Kombinat headquarters<br>file the patents] --> A[Applicant location]
+  P --> A
+```
+
+- **RQ1 – persistence.** Inputs hardly move. A Bezirk that patented much in one decade should also patent much in the next. In the scatter plot of shares, the points should lie close to the 45-degree line. This is consistent with the long-run persistence of regional innovation centres in East Germany [@fritsch2024].
+- **RQ2 – path dependence.** Knowledge builds on existing knowledge. A Bezirk with a strong base in some fields finds it easier to produce new patents in those and related fields. Regions are more likely to move into activities that are related to what they already do [@neffke2011].
+- **RQ3 – organisation.** A Kombinat combined its research base, production plants and sales under one management [@kombinatvo1979], and its plants were often located in other towns than its headquarters. When the Kombinat filed a patent under its own name, the applicant's address need not be the place of invention [@deyle2005]. Patents of Kombinate should therefore more often be registered outside the inventors' Bezirk than patents of single enterprises (VEB) or of inventors who apply themselves.
+
+**Can the mechanism be tested directly?** Partly. For RQ3 we compare Kombinate with other applicants and add an interaction with the decade: the gap should grow when Kombinate became the main form of organisation in the 1970s and 1980s. For RQ1 and RQ2 we do not observe the inputs (R&D spending, staff), so the mechanisms cannot be tested directly; we describe whether the patterns are consistent with them.
+
+# Econometric specifications
+
+**RQ1 – persistence (OLS).** For Bezirk $r$ and decade $d$:
+
+$$
+\text{Share}_{r,d} = \alpha + \beta\,\text{Share}_{r,d-1} + \varepsilon_{r,d}
+$$
+
+where
+
+- $\text{Share}_{r,d}$: share of all GDR patents (fractional counts) of Bezirk $r$ in decade $d$;
+- $\text{Share}_{r,d-1}$: the same share in the preceding decade;
+- $\alpha$: constant;
+- $\beta$: persistence coefficient, the parameter of interest;
+- $\varepsilon_{r,d}$: error term.
+
+$\beta$ close to 1 means a stable regional pattern; $\beta < 1$ means that strong Bezirke lose ground (convergence); $\beta > 1$ means that strong Bezirke gain ground (divergence). This is complemented by the Herfindahl index, the Gini coefficient and rank correlations across decades.
+
+**RQ2 – specialisation and later patenting (PPML).** Patent counts are non-negative, skewed and can be zero, so we use Poisson pseudo-maximum likelihood:
+
+$$
+E[P_{r,d+1}] = \exp\left(\beta\,\text{Spec}_{r,d} + \alpha_r + \gamma_d\right)
+$$
+
+where
+
+- $P_{r,d+1}$: number of patents (fractional counts) of Bezirk $r$ in the following decade $d+1$;
+- $\text{Spec}_{r,d}$: number of IPC sections in which Bezirk $r$ is specialised in decade $d$, i.e. with $\text{RTA} > 1$;
+- $\text{RTA}_{r,k,d} = \dfrac{P_{r,k,d}/P_{r,d}}{P_{k,d}/P_d}$: revealed technological advantage of Bezirk $r$ in IPC section $k$, the share of section $k$ in the Bezirk's patents divided by its share in all GDR patents;
+- $\beta$: parameter of interest; $e^{\beta}-1$ is the percentage change in later patents for one more specialised section;
+- $\alpha_r$: Bezirk fixed effects; $\gamma_d$: decade fixed effects.
+
+The Bezirk fixed effects $\alpha_r$ absorb stable differences between Bezirke, such as universities or industrial tradition; the decade fixed effects $\gamma_d$ absorb changes common to the whole GDR, such as changes in patent law. The explanatory variable is measured one decade before the outcome to reduce reverse causality.
+
+**RQ3 – where patents were registered (logit).** For patent $i$ with both an inventor and an applicant located in the GDR:
+
+$$
+\Pr(\text{Separate}_i = 1) = \Lambda\left(\beta\,\text{Kombinat}_i + \delta \ln(\text{nInv}_i) + \mu_{k(i)} + \tau_{d(i)}\right)
+$$
+
+where
+
+- $\text{Separate}_i$: 1 if the inventors and the applicant of patent $i$ do not share a Bezirk, 0 otherwise;
+- $\Lambda(\cdot)$: logistic function, which keeps the predicted probability between 0 and 1;
+- $\text{Kombinat}_i$: 1 if the applicant is a Kombinat; the reference group are all other applicants;
+- $\beta$: parameter of interest;
+- $\ln(\text{nInv}_i)$: log number of inventors, because more inventors mechanically raise the chance that one of them lives elsewhere; $\delta$ is its coefficient;
+- $\mu_{k(i)}$: fixed effect of the IPC section $k$ of patent $i$;
+- $\tau_{d(i)}$: fixed effect of the decade $d$ of application.
+
+$\beta > 0$ means that Kombinat patents are more often registered outside the inventors' Bezirk. A second specification adds the interaction $\text{Kombinat}_i \times \tau_{d(i)}$ to test whether the gap grows over time. A linear probability model is reported as a check.
+
+# Sources of bias and identification
+
+**Intuition.** RQ1 compares each Bezirk with its own share in the previous decade. RQ2 compares the same Bezirk across decades, so that stable differences between Bezirke do not drive the result. RQ3 compares Kombinat and other patents in the same IPC section and decade, and checks whether the gap opened after the Kombinat reform of 1979.
+
+| Source | Example | Effect on the estimates |
+|----|----|----|
+| Omitted variables | A Bezirk receives more state investment in a decade, which raises both its specialisation and its patents; investment is not observed in the data | RQ2: $\beta$ too large. Bezirk fixed effects remove stable differences between Bezirke, but not changes within a Bezirk over time |
+| Reverse causality | Bezirke with many patents become specialised | RQ2: $\beta$ too large; reduced by measuring specialisation one decade earlier |
+| Sample selection | Patents filed by enterprises often state only the enterprise's address, so they are under-represented among patents with a located inventor (Milestone 2) | RQ1: Bezirke with many large enterprises get too small a share; RQ3 uses only patents with both addresses |
+
+# Type of effect
+
+The estimates are **informative suggestive correlations**, not causal effects. They describe how inventive activity was distributed across Bezirke and technologies, and which characteristics are associated with later patenting, conditional on fixed effects. No identification assumptions are therefore required, but the direction of the biases above is discussed when interpreting the results.
+
+# Next steps
+
+- **Milestone 4 (results):** estimate the three specifications, with and without controls and fixed effects; add the Herfindahl index, Gini coefficient and rank correlations; map the applicant geography next to the inventor geography.
+- **Milestone 5 (robustness):** high-confidence matches only; inclusion of records located only at Kreis or Bezirk level; fractional against participation counting; application against publication year; IPC section against IPC class; results without East Berlin; applicant addresses instead of inventor addresses for enterprise patents.
+
+# References {.unnumbered}
