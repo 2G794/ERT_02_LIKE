@@ -5,7 +5,7 @@ Original input files. Large files are not stored in the Git repository; download
 | Save as | Source | Needed by |
 |----|----|----|
 | `DDR Patente_Regionaldaten GESIS_final.csv` | Comprehensive Patent Database of the GDR (Hipp et al. 2024), GESIS: <https://doi.org/10.7802/2448> | Python step 01 |
-| `shape.zip` | Administrative boundaries of the GDR on 31.12.1989 (BKG VG-Hist), download: <https://datashare.tu-dresden.de/s/MexAsHg6NBRc9YP> | R step 05 (`05_build_bezirk_data.R`) |
+| `shape.zip` | Administrative boundaries of the GDR on 31.12.1989 (BKG VG-Hist), download: <https://datashare.tu-dresden.de/s/MexAsHg6NBRc9YP> | R step 04 (`04_build_bezirk_data.R`) |
 
 `shape.zip` is used as downloaded; the script unzips it and uses the Bezirk layer (`STG == "DDR"`).
 

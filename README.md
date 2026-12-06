@@ -16,7 +16,7 @@ The rendered milestones only need the files in `06_Data_Analysis/02_output/`. To
 renv::restore()   # install the package versions in renv.lock
 
 for (f in c("01_prepare_records", "02_apply_date_corrections", "03_classify_applicants",
-            "04_build_raw_records", "05_build_bezirk_data")) {
+            "04_build_bezirk_data")) {
   source(here::here("06_Data_Analysis/01_data_preparation", paste0(f, ".R")), local = new.env())
 }
 
@@ -29,8 +29,7 @@ quarto::quarto_render(here::here("07_Milestones/Milestone3/Milestone-3.qmd"))
 | 01 `01_prepare_records.R` | Dates, IPC section, number of inventors and applicants; lists records published before application | `records.parquet`, `check_pub_before_app.csv` |
 | 02 `02_apply_date_corrections.R` | Applies the 23 manual date corrections in `01_raw_data/reviewed_inputs/23days_date_corrections.csv` (checked against the scans) | `records_corrected.parquet` |
 | 03 `03_classify_applicants.R` | Applicant type (Kombinat, VEB, Academy, inventor as applicant, other, non-GDR), one row per unique patent (257,203), located inventors and applicants | `patents.parquet`, `inventor_bezirk.parquet` |
-| 04 `04_build_raw_records.R` | Key variables of the original GESIS table, for the raw vs. cleaned comparison | `raw_records.parquet` |
-| 05 `05_build_bezirk_data.R` | Bezirk-level data with fractional counts | `bezirk_year.parquet`, `bezirk_decade.parquet`, `bezirk_ipc_decade.parquet`, `bezirk_1989.gpkg` |
+| 04 `04_build_bezirk_data.R` | Bezirk-level data with fractional counts | `bezirk_year.parquet`, `bezirk_decade.parquet`, `bezirk_ipc_decade.parquet`, `bezirk_1989.gpkg` |
 
 # Data cleaning (Python) – reproduction
 
@@ -46,7 +45,7 @@ If a file is missing, the step that needs it stops and names the file.
 
 ## How to run
 
-1.  Install Python 3.11 (<https://www.python.org/downloads/>). Nothing else needs to be installed: the one extra package (openpyxl 3.1.5) is included in the `.vendor` folder.
+1.  Install Python 3.11 (<https://www.python.org/downloads/>) and the one extra package in a terminal: `pip install openpyxl`.
 
 2.  Open the folder `03_Code_Cleaned` and double-click the six steps in order:
 
