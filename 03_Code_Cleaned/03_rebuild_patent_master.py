@@ -4,9 +4,11 @@
 Reads   04_intermediate_data/01_time_split/patents_1950-01-01_to_1990-10-02.csv
         01_raw_data/reviewed_inputs/OCR_5713.xlsx  (saved manual review of 5,713 patents; no OCR is run)
         02_reference_data: 1989 DDR/BRD municipalities, place-name lexicon, country/city table
-Writes  04_intermediate_data/03_patent_master/
-          patent_master.csv            all GESIS columns + inventor_names, inventor_localities,
-                                       applicant_holder_names, applicant_holder_localities
+Writes  05_cleaned_data/
+          all_patent_records.csv       all 281,852 patent records: all GESIS columns + inventor_names,
+                                       inventor_localities, applicant_holder_names,
+                                       applicant_holder_localities
+        04_intermediate_data/03_patent_master/
           entity_address_evidence.csv  one row per person/organisation with the text it came from
           review_summary.csv           counts
 
@@ -55,7 +57,8 @@ def read_manual_review():
 def main():
     source = h.require(h.FILTERED_PATENTS, "01_filter_patents.py")
     out = h.fresh_folder(h.STEP03_DIR)
-    master_path = out / "patent_master.csv"
+    master_path = h.PATENT_MASTER
+    master_path.parent.mkdir(exist_ok=True)
     evidence_path = out / "entity_address_evidence.csv"
 
     h.use_known_places(h.load_known_places())

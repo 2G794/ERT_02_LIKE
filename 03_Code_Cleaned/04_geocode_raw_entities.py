@@ -1,7 +1,7 @@
 #! python3.11
 """Step 04 - Match each stated locality to a 1989 DDR or BRD municipality (exact names only).
 
-Reads   04_intermediate_data/03_patent_master/patent_master.csv
+Reads   05_cleaned_data/all_patent_records.csv
         02_reference_data/ddr_municipalities_1989.csv, brd_municipalities_1989.csv,
         historical_modern_crosswalk.csv
 Writes  04_intermediate_data/04_historical_geography/

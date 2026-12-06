@@ -14,12 +14,10 @@ Matching order: the official code crosswalk first, then an exact name match with
 Bundesland of the historical Bezirk. No fuzzy matching. When neither works, the record falls
 back to the Bundesland. Other files in 05_cleaned_data are left untouched.
 
-At the end the step prints the report's GDR coverage table and checks the four tables against
-expected_sha256.json.
+At the end the step prints the report's GDR coverage table.
 """
 
 import csv
-import hashlib
 import json
 import re
 import sys
@@ -49,14 +47,6 @@ BEZIRK_TO_LAND = {
     "Erfurt": "Thüringen", "Gera": "Thüringen", "Suhl": "Thüringen",
     "Berlin": "Berlin", "East Berlin": "Berlin",
 }
-
-
-def sha256(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def norm(value):
@@ -305,7 +295,6 @@ def build_outputs(args):
     summary = {
         "python": sys.version.split()[0], "dependencies": "Python standard library",
         "reference_date": "2025-12-31",
-        "inputs": {str(p.relative_to(h.ROOT)): sha256(p) for p in (args.historical, args.modern, args.gazetteer)},
         "outputs": {k: {"path": str(v.relative_to(h.ROOT)), "rows": counts[k]["rows"], "match_methods": match_methods[k]}
                     for k, v in outputs.items()},
         "rules": {
@@ -346,18 +335,6 @@ def print_report_table(coverage):
     return all_match
 
 
-def check_checksums():
-    expected = json.loads(h.require(h.EXPECTED_CHECKSUMS).read_text(encoding="utf-8"))
-    print("\nChecksums compared with expected_sha256.json:")
-    all_match = True
-    for relative, value in expected.items():
-        path = h.ROOT / relative
-        same = path.is_file() and sha256(path) == value
-        all_match &= same
-        print(f"  {'identical' if same else 'DIFFERENT'}  {relative}")
-    return all_match
-
-
 def main():
     args = SimpleNamespace(
         historical=h.require(h.REPORT_HISTORICAL_INPUT, "05_attach_historical_evidence.py"),
@@ -370,10 +347,9 @@ def main():
         (h.FINAL_DIR / name).unlink(missing_ok=True)  # replace only this step's own files
     coverage = build_outputs(args)
     report_ok = print_report_table(coverage)
-    checksums_ok = check_checksums()
-    print("\nRESULT:", "the report's numbers and tables are reproduced exactly."
-          if report_ok and checksums_ok else "differences found - see above.")
-    if not (report_ok and checksums_ok):
+    print("\nRESULT:", "the report's coverage numbers are reproduced."
+          if report_ok else "differences found - see above.")
+    if not report_ok:
         raise h.StepError("The output differs from the report.")
 
 

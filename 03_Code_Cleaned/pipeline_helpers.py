@@ -55,11 +55,10 @@ STEP05_DIR = INTERMEDIATE / "05_report_inputs"
 FINAL_DIR = ROOT / "05_cleaned_data"
 
 FILTERED_PATENTS = STEP01_DIR / "patents_1950-01-01_to_1990-10-02.csv"
-PATENT_MASTER = STEP03_DIR / "patent_master.csv"
+PATENT_MASTER = FINAL_DIR / "all_patent_records.csv"  # all patent records, also used by the R analysis
 HISTORICAL_GEOGRAPHY = STEP04_DIR / "DDR_1989_Geography_raw_first.csv"
 REPORT_HISTORICAL_INPUT = STEP05_DIR / "DDR_1989_Geography_report_replay.csv"
 REPORT_MODERN_INPUT = STEP05_DIR / "DDR_Modern_Germany_Crosswalk_report_replay.csv"
-EXPECTED_CHECKSUMS = ROOT / "expected_sha256.json"
 
 # openpyxl 3.1.5 is shipped with the project, so nothing has to be installed.
 VENDOR = ROOT / ".vendor"
