@@ -2,10 +2,10 @@
 # Step 2: apply the manual date corrections.
 # The 23 records listed by step 1 (06_Data_Analysis/02_output/check_pub_before_app.csv) were checked by hand
 # against the scans: (22) = application date, (45) = publication date. The correct dates are
-# stored in 01_raw_data/reviewed_inputs/date_corrections.csv; the cleaned data are not changed.
+# stored in 01_raw_data/reviewed_inputs/23days_date_corrections.csv; the cleaned data are not changed.
 #
 # Input : 06_Data_Analysis/02_output/records.parquet (step 1)
-#         01_raw_data/reviewed_inputs/date_corrections.csv (manual check)
+#         01_raw_data/reviewed_inputs/23days_date_corrections.csv (manual check)
 # Output: 06_Data_Analysis/02_output/records_corrected.parquet
 
 library(here)
@@ -15,7 +15,7 @@ library(arrow)
 # ---- 1. Read the records and the manual corrections ----
 records <- read_parquet(here("06_Data_Analysis/02_output/records.parquet"))
 
-corrections <- read.csv(here("01_raw_data/reviewed_inputs/date_corrections.csv"),
+corrections <- read.csv(here("01_raw_data/reviewed_inputs/23days_date_corrections.csv"),
                         colClasses = "character", na.strings = character(0),
                         fileEncoding = "UTF-8-BOM") |>
   select(veroeffentlichungsnummer, anmeldedatum_corrected,

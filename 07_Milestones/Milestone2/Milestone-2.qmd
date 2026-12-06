@@ -23,7 +23,7 @@ library(dplyr)
 library(arrow)
 
 # load the cleaned patent data (one row per unique patent)
-patents <- read_parquet(here("output/patents.parquet"))
+patents <- read_parquet(here("06_Data_Analysis/02_output/patents.parquet"))
 
 # number of unique patents, used in the text below
 N <- nrow(patents)
@@ -81,8 +81,8 @@ Table 1 summarises the outcome, explanatory and control variables by decade of a
 library(modelsummary)
 
 # Bezirk-level data (15 Bezirke x 4 decades)
-bezirk_decade     <- read_parquet(here("output/bezirk_decade.parquet"))
-bezirk_ipc_decade <- read_parquet(here("output/bezirk_ipc_decade.parquet"))
+bezirk_decade     <- read_parquet(here("06_Data_Analysis/02_output/bezirk_decade.parquet"))
+bezirk_ipc_decade <- read_parquet(here("06_Data_Analysis/02_output/bezirk_ipc_decade.parquet"))
 
 # patent-level analysis sample: patents with a located GDR inventor
 sample <- patents |>
@@ -158,7 +158,7 @@ ipc_table <- sample |>
   ungroup()
 
 # save the counts, so they can be checked outside R
-write.csv(select(ipc_table, decade, ipc, n), here("output/ipc_decade.csv"), row.names = FALSE)
+write.csv(select(ipc_table, decade, ipc, n), here("06_Data_Analysis/02_output/ipc_decade.csv"), row.names = FALSE)
 
 # one column per decade, plus a total row
 totals <- sample |> count(decade) |> mutate(ipc = "Total", cell = format(n, big.mark = ","))
@@ -179,8 +179,8 @@ library(ggplot2)
 library(sf)
 
 # data for the figures
-bezirk_year <- read_parquet(here("output/bezirk_year.parquet"))
-bezirke     <- st_read(here("output/bezirk_1989.gpkg"), quiet = TRUE)
+bezirk_year <- read_parquet(here("06_Data_Analysis/02_output/bezirk_year.parquet"))
+bezirke     <- st_read(here("06_Data_Analysis/02_output/bezirk_1989.gpkg"), quiet = TRUE)
 
 # text used in every caption: data source and coverage
 source_text   <- "Data: GDR patent database (Hipp et al. 2024); BKG."

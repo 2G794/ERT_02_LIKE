@@ -8,15 +8,15 @@ Quarto documents of the Empirical Research Task "Where and when did the GDR inve
 | `Milestone-2.html` | Rendered version of `Milestone-2.qmd` (this is what is submitted) |
 | `references.bib` | References cited in the documents |
 
-## Input data (created by the scripts in `R/wrangle/`)
+## Input data (created by the scripts in `06_Data_Analysis/01_data_preparation/`)
 
 | File | One row per |
 |------------------------------------|------------------------------------|
-| `output/patents.parquet` | unique patent (257,203) |
-| `output/bezirk_decade.parquet` | Bezirk x decade (15 x 4) |
-| `output/bezirk_ipc_decade.parquet` | Bezirk x IPC section x decade (15 x 8 x 4) |
-| `output/bezirk_year.parquet` | Bezirk x year (15 x 41) |
-| `output/bezirk_1989.gpkg` | Bezirk boundaries of 31.12.1989 (BKG) |
+| `06_Data_Analysis/02_output/patents.parquet` | unique patent (257,203) |
+| `06_Data_Analysis/02_output/bezirk_decade.parquet` | Bezirk x decade (15 x 4) |
+| `06_Data_Analysis/02_output/bezirk_ipc_decade.parquet` | Bezirk x IPC section x decade (15 x 8 x 4) |
+| `06_Data_Analysis/02_output/bezirk_year.parquet` | Bezirk x year (15 x 41) |
+| `06_Data_Analysis/02_output/bezirk_1989.gpkg` | Bezirk boundaries of 31.12.1989 (BKG) |
 
 ## Structure of `Milestone-2.qmd`
 
