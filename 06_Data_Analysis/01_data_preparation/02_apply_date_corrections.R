@@ -1,19 +1,19 @@
 # 02_apply_date_corrections.R
 # Step 2: apply the manual date corrections.
-# The 23 records listed by step 1 (output/check_pub_before_app.csv) were checked by hand
+# The 23 records listed by step 1 (06_Data_Analysis/02_output/check_pub_before_app.csv) were checked by hand
 # against the scans: (22) = application date, (45) = publication date. The correct dates are
 # stored in 01_raw_data/reviewed_inputs/date_corrections.csv; the cleaned data are not changed.
 #
-# Input : output/records.parquet (step 1)
+# Input : 06_Data_Analysis/02_output/records.parquet (step 1)
 #         01_raw_data/reviewed_inputs/date_corrections.csv (manual check)
-# Output: output/records_corrected.parquet
+# Output: 06_Data_Analysis/02_output/records_corrected.parquet
 
 library(here)
 library(dplyr)
 library(arrow)
 
 # ---- 1. Read the records and the manual corrections ----
-records <- read_parquet(here("output/records.parquet"))
+records <- read_parquet(here("06_Data_Analysis/02_output/records.parquet"))
 
 corrections <- read.csv(here("01_raw_data/reviewed_inputs/date_corrections.csv"),
                         colClasses = "character", na.strings = character(0),
@@ -47,4 +47,4 @@ cat("Corrected records:", sum(records_corrected$corrected),
 stopifnot(remaining == 0)
 
 # ---- 4. Save ----
-write_parquet(records_corrected, here("output/records_corrected.parquet"))
+write_parquet(records_corrected, here("06_Data_Analysis/02_output/records_corrected.parquet"))

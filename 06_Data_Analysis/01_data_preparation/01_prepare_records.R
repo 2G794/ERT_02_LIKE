@@ -4,8 +4,8 @@
 # their application date. They are written to a check file and corrected by hand (step 2).
 #
 # Input : 05_cleaned_data/all_patent_records.csv (Python step 03, all patent records)
-# Output: output/records.parquet                  one row per publication record (281,852)
-#         output/check_pub_before_app.csv         records to check against the scans
+# Output: 06_Data_Analysis/02_output/records.parquet                  one row per publication record (281,852)
+#         06_Data_Analysis/02_output/check_pub_before_app.csv         records to check against the scans
 
 library(here)
 library(dplyr)
@@ -44,16 +44,16 @@ to_check <- records |>
   mutate(nr = row_number(), days = as.integer(pub_date - app_date)) |>
   select(nr, veroeffentlichungsnummer, anmeldedatum, veroeffentlichungsdatum, days, titel, pdfurl)
 
-dir.create(here("output"), showWarnings = FALSE)
-write.csv(to_check, here("output/check_pub_before_app.csv"), row.names = FALSE,
+dir.create(here("06_Data_Analysis/02_output"), showWarnings = FALSE)
+write.csv(to_check, here("06_Data_Analysis/02_output/check_pub_before_app.csv"), row.names = FALSE,
           fileEncoding = "UTF-8")
 cat("Records published before application:", nrow(to_check),
-    "-> written to output/check_pub_before_app.csv\n")
+    "-> written to 06_Data_Analysis/02_output/check_pub_before_app.csv\n")
 
 # ---- 4. Save ----
 records |>
   select(veroeffentlichungsnummer, patent, anmeldedatum, veroeffentlichungsdatum,
          app_date, pub_date, ipc_section, n_inventors, n_applicants) |>
-  write_parquet(here("output/records.parquet"))
+  write_parquet(here("06_Data_Analysis/02_output/records.parquet"))
 
 cat("Records:", nrow(records), "\n")

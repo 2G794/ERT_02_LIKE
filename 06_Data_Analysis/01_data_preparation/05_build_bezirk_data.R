@@ -1,12 +1,12 @@
 # 05_build_bezirk_data.R
 # Builds the Bezirk-level data from the patent-level data.
 #
-# Input : output/patents.parquet, output/inventor_bezirk.parquet (03_classify_applicants.R)
+# Input : 06_Data_Analysis/02_output/patents.parquet, 06_Data_Analysis/02_output/inventor_bezirk.parquet (03_classify_applicants.R)
 #         01_raw_data/shape.zip (BKG VG-Hist, boundaries of 31.12.1989)
-# Output: output/bezirk_decade.parquet      one row per Bezirk x decade
-#         output/bezirk_ipc_decade.parquet  one row per Bezirk x IPC section x decade
-#         output/bezirk_year.parquet        one row per Bezirk x year
-#         output/bezirk_1989.gpkg           Bezirk boundaries
+# Output: 06_Data_Analysis/02_output/bezirk_decade.parquet      one row per Bezirk x decade
+#         06_Data_Analysis/02_output/bezirk_ipc_decade.parquet  one row per Bezirk x IPC section x decade
+#         06_Data_Analysis/02_output/bezirk_year.parquet        one row per Bezirk x year
+#         06_Data_Analysis/02_output/bezirk_1989.gpkg           Bezirk boundaries
 
 library(here)
 library(dplyr)
@@ -15,8 +15,8 @@ library(arrow)
 library(sf)
 
 # 1. Read the patent-level data ------------------------------------------------
-patents         <- read_parquet(here("output/patents.parquet"))
-inventor_bezirk <- read_parquet(here("output/inventor_bezirk.parquet"))
+patents         <- read_parquet(here("06_Data_Analysis/02_output/patents.parquet"))
+inventor_bezirk <- read_parquet(here("06_Data_Analysis/02_output/inventor_bezirk.parquet"))
 
 # 2. Fractional counting --------------------------------------------------------
 # a patent with inventors in two Bezirke counts 1/2 in each
@@ -81,10 +81,10 @@ bezirke <- st_read(file.path(shape_dir, "VG-Hist_1989-12-31_LAN.shp"), quiet = T
 stopifnot(all(bezirk_decade$bezirk %in% bezirke$bezirk))
 
 # 7. Save -------------------------------------------------------------------------------
-write_parquet(bezirk_year,       here("output/bezirk_year.parquet"))
-write_parquet(bezirk_decade,     here("output/bezirk_decade.parquet"))
-write_parquet(bezirk_ipc_decade, here("output/bezirk_ipc_decade.parquet"))
-st_write(bezirke, here("output/bezirk_1989.gpkg"), delete_dsn = TRUE, quiet = TRUE)
+write_parquet(bezirk_year,       here("06_Data_Analysis/02_output/bezirk_year.parquet"))
+write_parquet(bezirk_decade,     here("06_Data_Analysis/02_output/bezirk_decade.parquet"))
+write_parquet(bezirk_ipc_decade, here("06_Data_Analysis/02_output/bezirk_ipc_decade.parquet"))
+st_write(bezirke, here("06_Data_Analysis/02_output/bezirk_1989.gpkg"), delete_dsn = TRUE, quiet = TRUE)
 
 cat("Bezirke:", n_distinct(bezirk_decade$bezirk), "\n")
 print(bezirk_decade |> group_by(decade) |> summarize(total = sum(patents)))

@@ -2,13 +2,13 @@
 # Step 3: classify the applicants, mark located inventors and applicants,
 # and merge the records into unique patents.
 #
-# Input : output/records_corrected.parquet (step 2)
+# Input : 06_Data_Analysis/02_output/records_corrected.parquet (step 2)
 #         05_cleaned_data/all_patent_records.csv (names of inventors and applicants)
 #         04_intermediate_data/04_historical_geography/entity_geography_evidence.csv (applicant places)
 #         05_cleaned_data/inventor_county_to_modern_2025-12-31.csv
 #         05_cleaned_data/applicant_holder_county_to_modern_2025-12-31.csv
-# Output: output/patents.parquet           one row per unique patent (257,203)
-#         output/inventor_bezirk.parquet   one row per patent x inventor Bezirk
+# Output: 06_Data_Analysis/02_output/patents.parquet           one row per unique patent (257,203)
+#         06_Data_Analysis/02_output/inventor_bezirk.parquet   one row per patent x inventor Bezirk
 
 library(here)
 library(dplyr)
@@ -18,7 +18,7 @@ library(data.table) # only fread(), to read the large csv files quickly
 library(arrow)
 
 # ---- 1. Read the corrected records and the names ----
-records <- read_parquet(here("output/records_corrected.parquet"))
+records <- read_parquet(here("06_Data_Analysis/02_output/records_corrected.parquet"))
 
 names <- fread(here("05_cleaned_data/all_patent_records.csv"),
                select = c("veroeffentlichungsnummer", "inventor_names", "applicant_holder_names"),
@@ -132,8 +132,8 @@ patents <- patents |>
                             TRUE             ~ "1980s"))
 
 # ---- 7. Save ----
-write_parquet(patents, here("output/patents.parquet"))
-write_parquet(inventor_bezirk, here("output/inventor_bezirk.parquet"))
+write_parquet(patents, here("06_Data_Analysis/02_output/patents.parquet"))
+write_parquet(inventor_bezirk, here("06_Data_Analysis/02_output/inventor_bezirk.parquet"))
 
 cat("Unique patents:", nrow(patents), "\n")
 cat("Analysis sample (inventor located):", sum(patents$inv_located), "\n")

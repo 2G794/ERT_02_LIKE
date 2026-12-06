@@ -3,7 +3,7 @@
 # so that Table 1 can compare the raw and the cleaned data.
 # Input : the original GESIS rows as split (unchanged) by Python step 01:
 #         04_intermediate_data/01_time_split/*.csv
-# Output: output/raw_records.parquet
+# Output: 06_Data_Analysis/02_output/raw_records.parquet
 
 library(here)
 library(data.table)
@@ -29,5 +29,5 @@ raw_records <- raw[, .(
   has_gemeinde = as.integer(!is.na(gemeinde_1) & gemeinde_1 != "")
 )]
 
-write_parquet(raw_records, here("output/raw_records.parquet"))
+write_parquet(raw_records, here("06_Data_Analysis/02_output/raw_records.parquet"))
 cat("Raw records:", nrow(raw_records), "\n")
