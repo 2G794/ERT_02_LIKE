@@ -9,6 +9,6 @@ All reference tables used by steps 01–06. None of them is changed by the pipel
 | `municipality_place_name_lexicon.csv` | Place and locality names with historical aliases | Project lexicon of modern localities (GOV) with historical aliases; the historical affiliation of each entry is not independently verified | 03 |
 | `country_code_mapping.csv` | Countries and major foreign cities 1950–1990 with German and historical names | Project register of historical countries and major cities | 03 |
 | `historical_modern_crosswalk.csv` | 1989 DDR municipality code (TGS) → modern municipality and Kreis code (AGS) | Project crosswalk compiled from the official municipality directory (statistikportal.de, *Gemeindeverzeichnis*); partially verified | 04 |
-| `historical_ddr_location_evidence.csv` | 582,230 verified historical location decisions (one row per patent, role and location) | See below | 05 |
+| `historical_ddr_location_evidence.csv` | 582,230 verified historical location decisions (one row per patent, role and location) |  | 05 |
 | `GV100_2025-12-31.xlsx` | All German municipalities and Kreise on 31 Dec 2025 with AGS codes | Destatis, GV-ISys annual directory 31.12.2025: https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/Archiv/GVAuszugJ/31122025_Auszug_GV.html | 06 |
 
