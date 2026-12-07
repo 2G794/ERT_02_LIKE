@@ -300,7 +300,117 @@ ggplot(map_decades) +
         plot.caption = element_text(hjust = 0, colour = "grey40"))
 ```
 
-Per-capita maps require population figures by decade, which are not yet available.
+Bezirke were created in July 1952. All maps use the boundaries of 31 December 1989; patents of 1950–1952 are assigned to these Bezirke and municipalities by the location of the inventor's town.
+
+```{r}
+#| label: gemeinde-setup
+gemeinde_decade <- read_parquet(here("06_Data_Analysis/02_output/gemeinde_decade.parquet"))
+gemeinden       <- st_read(here("06_Data_Analysis/02_output/gemeinde_1989.gpkg"), quiet = TRUE)
+
+# coverage: patents with an inventor located at the level of the municipality
+# (fractional weights add up to 1 per patent)
+n_gemeinde <- round(sum(gemeinde_decade$patents))
+coverage_gemeinde_text <- paste0("Covers ", format(n_gemeinde, big.mark = ","), " of ",
+                                 format(N, big.mark = ","), " unique patents (",
+                                 round(100 * n_gemeinde / N), "%).")
+
+# the 1989 layer stores each municipality as a point
+map_gemeinde <- gemeinden |>
+  inner_join(select(gemeinde_decade, tgs, decade, patents), by = "tgs") |>
+  arrange(patents)   # largest points on top
+
+# the same scale in every decade, so the four maps can be compared
+patent_range <- range(map_gemeinde$patents)
+
+# one map for one decade
+map_one_decade <- function(this_decade) {
+  n_decade <- round(sum(gemeinde_decade$patents[gemeinde_decade$decade == this_decade]))
+  ggplot() +
+    geom_sf(data = bezirke, fill = "grey97", colour = "grey60", linewidth = 0.3) +
+    geom_sf(data = filter(map_gemeinde, decade == this_decade),
+            aes(colour = patents, size = patents), alpha = 0.8) +
+    scale_colour_viridis_c(option = "mako", direction = -1, trans = "log10",
+                           labels = scales::comma, limits = patent_range) +
+    scale_size_area(max_size = 8, limits = patent_range, guide = "none") +
+    labs(colour = "Patents\n(log scale)",
+         caption = paste(sep = "\n",
+                         "Each point is a municipality with at least one inventor; fractional counting.",
+                         paste0(this_decade, ": ", format(n_decade, big.mark = ","), " patents. ",
+                                coverage_gemeinde_text),
+                         source_text)) +
+    theme_void() +
+    theme(plot.caption = element_text(hjust = 0, colour = "grey40"))
+}
+```
+
+```{r}
+#| label: fig-map-gemeinde-1950s
+#| fig-cap: "Patents per municipality, 1950s"
+#| fig-width: 6
+#| fig-height: 6
+map_one_decade("1950s")
+```
+
+```{r}
+#| label: fig-map-gemeinde-1960s
+#| fig-cap: "Patents per municipality, 1960s"
+#| fig-width: 6
+#| fig-height: 6
+map_one_decade("1960s")
+```
+
+```{r}
+#| label: fig-map-gemeinde-1970s
+#| fig-cap: "Patents per municipality, 1970s"
+#| fig-width: 6
+#| fig-height: 6
+map_one_decade("1970s")
+```
+
+```{r}
+#| label: fig-map-gemeinde-1980s
+#| fig-cap: "Patents per municipality, 1980s (including 1990)"
+#| fig-width: 6
+#| fig-height: 6
+map_one_decade("1980s")
+```
+
+
+
+## Towns and organisations
+
+@tbl-towns lists the towns where inventors of the most patents lived, and @tbl-organisations the GDR applicants named on the most patents.
+
+```{r}
+#| label: tbl-towns
+#| tbl-cap: "Ten towns with the most patents, 1950–1990"
+gemeinde_decade |>
+  group_by(gemeinde) |>
+  summarize(Patents = sum(patents_n)) |>
+  slice_max(Patents, n = 10) |>
+  mutate(`Share of located patents (%)` = round(100 * Patents / n_gemeinde, 1),
+         Patents = format(Patents, big.mark = ",")) |>
+  rename(Town = gemeinde) |>
+  knitr::kable(align = "lrr")
+```
+
+*Unique patents with at least one inventor in the town; a patent with inventors in two towns counts in both. `r coverage_gemeinde_text` `r source_text`*
+
+```{r}
+#| label: tbl-organisations
+#| tbl-cap: "Ten GDR applicants named on the most patents, 1950–1990"
+organisations <- read_parquet(here("06_Data_Analysis/02_output/organisations.parquet"))
+n_gdr <- sum(patents$applicant_type != "Non-GDR applicant")
+
+organisations |>
+  slice_max(patents, n = 10) |>
+  mutate(`Share of GDR patents (%)` = round(100 * patents / n_gdr, 1),
+         patents = format(patents, big.mark = ",")) |>
+  rename(Applicant = name, Patents = patents) |>
+  knitr::kable(align = "lrr")
+```
+
+*Applicant names as printed in the database (abbreviated); the two spellings of the Academy of Sciences are combined; foreign companies are excluded. Covers `r format(n_gdr, big.mark = ",")` of `r format(N, big.mark = ",")` unique patents (`r round(100 * n_gdr / N)`%) without a foreign applicant. `r source_text`*
 
 ## Patents over time
 
@@ -318,6 +428,31 @@ patents |>
   scale_y_continuous(labels = scales::comma) +
   labs(x = "Application year", y = "Unique patents", fill = "IPC section",
        caption = paste(sep = "\n", "All unique patents with a main IPC class.", source_text))
+```
+
+## Lag between application and publication
+
+```{r}
+#| label: fig-lag
+#| fig-cap: "Years between application and publication, by application year"
+#| fig-width: 8
+#| fig-height: 4
+lag_data <- patents |>
+  filter(!is.na(lag), lag >= 0)
+
+lag_data |>
+  group_by(app_year) |>
+  summarize(Median = median(lag), Mean = mean(lag)) |>
+  tidyr::pivot_longer(c(Median, Mean), names_to = "statistic", values_to = "years") |>
+  ggplot(aes(x = app_year, y = years, colour = statistic)) +
+  geom_line(linewidth = 1) +
+  scale_colour_brewer(palette = "Set1") +
+  labs(x = "Application year", y = "Years until publication", colour = NULL,
+       caption = paste(sep = "\n", "Publication year minus application year, after the manual date corrections.",
+                       paste0("Covers ", format(nrow(lag_data), big.mark = ","), " of ",
+                              format(N, big.mark = ","), " unique patents (",
+                              round(100 * nrow(lag_data) / N), "%) with both dates."),
+                       source_text))
 ```
 
 ## Located addresses over time
@@ -339,8 +474,7 @@ patents |>
        caption = paste(sep = "\n", "Base: all", format(N, big.mark = ","), "unique patents.", source_text))
 ```
 
-The share of patents with a located inventor falls from the late 1960s. Patents filed by enterprises often state only the address of the enterprise, not of the inventors, so regional statistics based on inventor addresses over-represent patents filed by individual inventors.
 
-No instrument and no difference-in-differences design are used, so the instrument graph and the parallel-trends graph do not apply.
+
 
 # References {.unnumbered}
