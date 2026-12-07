@@ -1,5 +1,5 @@
 # 04_build_bezirk_data.R
-# Builds the Bezirk-level data from the patent-level data.
+# Builds the Bezirk-level data from the patent-level data..
 #
 # Input : 06_Data_Analysis/02_output/patents.parquet, 06_Data_Analysis/02_output/inventor_bezirk.parquet (03_classify_applicants.R)
 #         01_raw_data/shape.zip (BKG VG-Hist, boundaries of 31.12.1989)
@@ -7,12 +7,17 @@
 #         06_Data_Analysis/02_output/bezirk_ipc_decade.parquet  one row per Bezirk x IPC section x decade
 #         06_Data_Analysis/02_output/bezirk_year.parquet        one row per Bezirk x year
 #         06_Data_Analysis/02_output/bezirk_1989.gpkg           Bezirk boundaries
+#         06_Data_Analysis/02_output/gemeinde_decade.parquet    one row per municipality x decade
+#         06_Data_Analysis/02_output/gemeinde_1989.gpkg         municipality locations (points)
+#         06_Data_Analysis/02_output/organisations.parquet      unique patents per applicant name
 
 library(here)
 library(dplyr)
 library(tidyr)
 library(arrow)
 library(sf)
+library(stringr)
+library(data.table) # only fread(), to read the large csv files quickly
 
 # 1. Read the patent-level data ------------------------------------------------
 patents         <- read_parquet(here("06_Data_Analysis/02_output/patents.parquet"))
@@ -80,11 +85,65 @@ bezirke <- st_read(file.path(shape_dir, "VG-Hist_1989-12-31_LAN.shp"), quiet = T
 # check: every Bezirk name of the patent data is on the map
 stopifnot(all(bezirk_decade$bezirk %in% bezirke$bezirk))
 
-# 7. Save -------------------------------------------------------------------------------
+# 7. Municipality x decade -----------------------------------------------------------
+# inventor locations at the level of the municipality (1989 boundaries)
+inventor_gemeinde <- fread(here("05_cleaned_data/inventor_fine_to_modern_2025-12-31.csv"),
+                           select = c("veroeffentlichungsnummer", "DDR_admin_level_selected",
+                                      "DDR_TGS_1989", "DDR_Gemeinde_1989"),
+                           colClasses = "character", encoding = "UTF-8") |>
+  as_tibble() |>
+  filter(DDR_admin_level_selected == "Gemeinde") |>
+  mutate(patent = str_remove(veroeffentlichungsnummer, "[A-Z][0-9]?$")) |>
+  distinct(patent, tgs = DDR_TGS_1989, gemeinde = DDR_Gemeinde_1989) |>
+  # fractional counting: a patent with inventors in two municipalities counts 1/2 in each
+  group_by(patent) |>
+  mutate(weight = 1 / n()) |>
+  ungroup() |>
+  inner_join(select(patents, patent, decade), by = "patent")
+
+gemeinde_decade <- inventor_gemeinde |>
+  group_by(tgs, gemeinde, decade) |>
+  summarize(patents   = sum(weight),   # fractional count
+            patents_n = n(),           # unique patents with an inventor in the municipality
+            .groups = "drop")
+
+# 8. Municipality locations of 31.12.1989 (points) -------------------------------------------
+gemeinden <- st_read(file.path(shape_dir, "VG-Hist_1989-12-31_GEM.shp"), quiet = TRUE) |>
+  filter(STG == "DDR") |>
+  select(tgs = TGS, gemeinde = GEN) |>
+  st_zm()   # the layer stores each municipality as a point
+
+# check: every municipality of the patent data is on the map
+stopifnot(all(gemeinde_decade$tgs %in% gemeinden$tgs))
+
+# 9. Organisations: unique patents per applicant name ----------------------------------
+# applicant names of all records; one name may appear in several documents of a patent
+organisations <- fread(here("05_cleaned_data/all_patent_records.csv"),
+                       select = c("veroeffentlichungsnummer", "applicant_holder_names"),
+                       colClasses = "character", encoding = "UTF-8") |>
+  as_tibble() |>
+  mutate(patent = str_remove(veroeffentlichungsnummer, "[A-Z][0-9]?$")) |>
+  separate_longer_delim(applicant_holder_names, "；") |>
+  mutate(name = str_squish(str_to_upper(applicant_holder_names))) |>
+  filter(name != "") |>
+  # two spellings of the Academy of Sciences
+  mutate(name = recode(name, "ADW DDR" = "AKAD WISSENSCHAFTEN DDR")) |>
+  distinct(patent, name) |>
+  inner_join(select(patents, patent, applicant_type), by = "patent") |>
+  # GDR applicants only: no foreign applicant, and no foreign company name
+  filter(applicant_type != "Non-GDR applicant",
+         !str_detect(name, "\\b(AG|GMBH|INC|CORP|CORPORATION|LTD|LIMITED|SA|NV|BV|SPA|KK|AB|OY|CO|SARL|SRL)\\b")) |>
+  count(name, name = "patents") |>
+  arrange(desc(patents))
+
+# 10. Save -------------------------------------------------------------------------------
 write_parquet(bezirk_year,       here("06_Data_Analysis/02_output/bezirk_year.parquet"))
 write_parquet(bezirk_decade,     here("06_Data_Analysis/02_output/bezirk_decade.parquet"))
 write_parquet(bezirk_ipc_decade, here("06_Data_Analysis/02_output/bezirk_ipc_decade.parquet"))
 st_write(bezirke, here("06_Data_Analysis/02_output/bezirk_1989.gpkg"), delete_dsn = TRUE, quiet = TRUE)
+write_parquet(gemeinde_decade, here("06_Data_Analysis/02_output/gemeinde_decade.parquet"))
+st_write(gemeinden, here("06_Data_Analysis/02_output/gemeinde_1989.gpkg"), delete_dsn = TRUE, quiet = TRUE)
+write_parquet(organisations,   here("06_Data_Analysis/02_output/organisations.parquet"))
 
 cat("Bezirke:", n_distinct(bezirk_decade$bezirk), "\n")
 print(bezirk_decade |> group_by(decade) |> summarize(total = sum(patents)))
