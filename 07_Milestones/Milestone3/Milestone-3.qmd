@@ -56,7 +56,7 @@ Three features of the GDR shape how we use this model:
 |----|----|----|----|----|
 | RQ1 | Share of GDR patents in the decade | Share in the preceding decade | – | Bezirk × decade |
 | RQ2 | Patents in the following decade | Number of IPC sections with a technological advantage (RTA \> 1) in the decade | Bezirk and decade fixed effects | Bezirk × decade |
-| RQ3 | Inventor and applicant in different Bezirke (0/1) | Applicant is a Kombinat (0/1) or a VEB (0/1) | Number of inventors, IPC section, decade | Patent |
+| RQ3 | Inventor and applicant in different Bezirke (0/1) | Applicant type: Kombinat (0/1), VEB (0/1); reference: other applicants | Number of inventors, IPC section, decade | Patent |
 
 Bezirk-level variables count patents with fractional counting: a patent with inventors in two Bezirke counts one half in each.
 
@@ -147,7 +147,7 @@ where
 - $\beta$: persistence coefficient, the parameter of interest;
 - $\varepsilon_{r,d}$: error term.
 
-$\beta$ close to 1 means a stable regional pattern; $\beta < 1$ means that strong Bezirke lose ground (convergence in patent shares); $\beta > 1$ means that strong Bezirke gain ground (divergence in patent shares). This is complemented by the Herfindahl index, the Gini coefficient and rank correlations across decades.
+$\beta$ close to 1 means a stable regional pattern; $0 < \beta < 1$ means that strong Bezirke lose ground (convergence in patent shares); $\beta > 1$ means that strong Bezirke gain ground (divergence in patent shares). This is complemented by the Herfindahl index, the Gini coefficient and rank correlations across decades.
 
 **RQ2 – specialisation and later patenting (PPML).** Patent counts are non-negative, skewed and can be zero, so we use Poisson pseudo-maximum likelihood:
 
@@ -185,12 +185,12 @@ $\beta_1 > 0$ means that for Kombinat patents the recorded applicant and invento
 
 # Sources of bias and identification
 
-**Intuition.** RQ1 compares each Bezirk with its own share in the previous decade. RQ2 compares the same Bezirk across decades, so that stable differences between Bezirke do not drive the result. RQ3 compares Kombinat and other patents in the same IPC section and decade, and looks at how the gap changes across decades. In @tbl-rq3, the share for Kombinate is below the VEB share until the 1970s and exceeds it for the first time in the 1980s, after the Kombinat reform of 1979; this timing is an association, not an effect of the reform.
+**Intuition.** RQ1 compares each Bezirk with its own share in the previous decade. RQ2 compares the same Bezirk across decades, so that stable differences between Bezirke do not drive the result. RQ3 compares Kombinat and other patents in the same IPC section and decade, and looks at how the gap changes across decades. In @tbl-rq3, the share for Kombinate is below the VEB share until the 1970s and exceeds it for the first time in the 1980s, after the Kombinat reform of 1979.
 
 | Source | Example | Effect on the estimates |
 |----|----|----|
 | Omitted variables | A Bezirk receives more state investment in a decade, which changes both the number of its fields with RTA \> 1 and its patents; investment is not observed in the data | RQ2: $\beta$ biased; the direction is unclear, because investment can widen or narrow the range of fields. Bezirk fixed effects remove stable differences between Bezirke, but not changes within a Bezirk over time |
-| Reverse causality | Bezirke with many patents gain an advantage in more fields | RQ2: $\beta$ too large; measuring Spec one decade earlier fixes the time order, but does not fully remove the problem |
+| Reverse causality | Bezirke with many patents gain an advantage in more fields | RQ2: $\beta$ biased; the direction is unclear, because RTA is relative and more patents do not necessarily mean more fields with RTA \> 1. Measuring Spec one decade earlier fixes the time order, but does not fully remove the problem |
 | Sample selection | Patents filed by enterprises often state only the enterprise's address, so they are under-represented among patents with a located inventor (Milestone 2) | RQ1: Bezirke with many large enterprises may get too small a share; RQ3 uses only patents with both addresses |
 
 # Type of effect

@@ -5575,7 +5575,7 @@ window.Quarto = {
 <tr class="odd">
 <td>RQ3</td>
 <td>Inventor and applicant in different Bezirke (0/1)</td>
-<td>Applicant is a Kombinat (0/1) or a VEB (0/1)</td>
+<td>Applicant type: Kombinat (0/1), VEB (0/1); reference: other applicants</td>
 <td>Number of inventors, IPC section, decade</td>
 <td>Patent</td>
 </tr>
@@ -5686,7 +5686,7 @@ Figure 1: Mechanisms behind the three research questions
 <li><span class="math inline">\(\beta\)</span>: persistence coefficient, the parameter of interest;</li>
 <li><span class="math inline">\(\varepsilon_{r,d}\)</span>: error term.</li>
 </ul>
-<p><span class="math inline">\(\beta\)</span> close to 1 means a stable regional pattern; <span class="math inline">\(\beta &lt; 1\)</span> means that strong Bezirke lose ground (convergence in patent shares); <span class="math inline">\(\beta &gt; 1\)</span> means that strong Bezirke gain ground (divergence in patent shares). This is complemented by the Herfindahl index, the Gini coefficient and rank correlations across decades.</p>
+<p><span class="math inline">\(\beta\)</span> close to 1 means a stable regional pattern; <span class="math inline">\(0 &lt; \beta &lt; 1\)</span> means that strong Bezirke lose ground (convergence in patent shares); <span class="math inline">\(\beta &gt; 1\)</span> means that strong Bezirke gain ground (divergence in patent shares). This is complemented by the Herfindahl index, the Gini coefficient and rank correlations across decades.</p>
 <p><strong>RQ2 – specialisation and later patenting (PPML).</strong> Patent counts are non-negative, skewed and can be zero, so we use Poisson pseudo-maximum likelihood:</p>
 <p><span class="math display">\[
 E[P_{r,d+1}] = \exp\left(\beta\,\text{Spec}_{r,d} + \alpha_r + \gamma_d\right)
@@ -5718,7 +5718,7 @@ E[P_{r,d+1}] = \exp\left(\beta\,\text{Spec}_{r,d} + \alpha_r + \gamma_d\right)
 </section>
 <section id="sources-of-bias-and-identification" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Sources of bias and identification</h1>
-<p><strong>Intuition.</strong> RQ1 compares each Bezirk with its own share in the previous decade. RQ2 compares the same Bezirk across decades, so that stable differences between Bezirke do not drive the result. RQ3 compares Kombinat and other patents in the same IPC section and decade, and looks at how the gap changes across decades. In <a href="#tbl-rq3" class="quarto-xref">Table 1</a>, the share for Kombinate is below the VEB share until the 1970s and exceeds it for the first time in the 1980s, after the Kombinat reform of 1979; this timing is an association, not an effect of the reform.</p>
+<p><strong>Intuition.</strong> RQ1 compares each Bezirk with its own share in the previous decade. RQ2 compares the same Bezirk across decades, so that stable differences between Bezirke do not drive the result. RQ3 compares Kombinat and other patents in the same IPC section and decade, and looks at how the gap changes across decades. In <a href="#tbl-rq3" class="quarto-xref">Table 1</a>, the share for Kombinate is below the VEB share until the 1970s and exceeds it for the first time in the 1980s, after the Kombinat reform of 1979.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -5741,7 +5741,7 @@ E[P_{r,d+1}] = \exp\left(\beta\,\text{Spec}_{r,d} + \alpha_r + \gamma_d\right)
 <tr class="even">
 <td>Reverse causality</td>
 <td>Bezirke with many patents gain an advantage in more fields</td>
-<td>RQ2: <span class="math inline">\(\beta\)</span> too large; measuring Spec one decade earlier fixes the time order, but does not fully remove the problem</td>
+<td>RQ2: <span class="math inline">\(\beta\)</span> biased; the direction is unclear, because RTA is relative and more patents do not necessarily mean more fields with RTA &gt; 1. Measuring Spec one decade earlier fixes the time order, but does not fully remove the problem</td>
 </tr>
 <tr class="odd">
 <td>Sample selection</td>
