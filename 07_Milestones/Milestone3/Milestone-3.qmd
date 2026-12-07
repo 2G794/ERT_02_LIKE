@@ -42,7 +42,7 @@ Three features of the GDR shape how we use this model:
 # Setting
 
 |  |  |
-|----|----|
+|------------------------------------|------------------------------------|
 | Sample period | Applications from 1 January 1950 to 2 October 1990 |
 | Unique patents | 257,203 |
 | Analysis sample | 113,920 patents with at least one inventor located in a GDR Bezirk (44%) |
@@ -53,7 +53,7 @@ Three features of the GDR shape how we use this model:
 **Treatment.** The study has no treatment in the causal sense: no policy or experiment was assigned to some Bezirke or patents and not to others, so there is no treatment and control group. Instead, each research question has an explanatory variable and an outcome that are observed in the data:
 
 |   | Dependent variable | Independent variable | Controls | Unit |
-|----|----|----|----|----|
+|---------------|---------------|---------------|---------------|---------------|
 | RQ1 | Share of GDR patents in the decade | Share in the preceding decade | – | Bezirk × decade |
 | RQ2 | Patents in the following decade | Number of specialised IPC sections (RTA \> 1) in the decade | Bezirk and decade fixed effects | Bezirk × decade |
 | RQ3 | Inventor and applicant in different Bezirke (0/1) | Applicant is a Kombinat (0/1) | Number of inventors, IPC section, decade | Patent |
@@ -188,7 +188,7 @@ $\beta > 0$ means that for Kombinat patents the recorded applicant and inventor 
 **Intuition.** RQ1 compares each Bezirk with its own share in the previous decade. RQ2 compares the same Bezirk across decades, so that stable differences between Bezirke do not drive the result. RQ3 compares Kombinat and other patents in the same IPC section and decade, and checks whether the gap opened after the Kombinat reform of 1979.
 
 | Source | Example | Effect on the estimates |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Omitted variables | A Bezirk receives more state investment in a decade, which raises both its specialisation and its patents; investment is not observed in the data | RQ2: $\beta$ too large. Bezirk fixed effects remove stable differences between Bezirke, but not changes within a Bezirk over time |
 | Reverse causality | Bezirke with many patents become specialised | RQ2: $\beta$ too large; reduced by measuring specialisation one decade earlier |
 | Sample selection | Patents filed by enterprises often state only the enterprise's address, so they are under-represented among patents with a located inventor (Milestone 2) | RQ1: Bezirke with many large enterprises get too small a share; RQ3 uses only patents with both addresses |
@@ -196,10 +196,5 @@ $\beta > 0$ means that for Kombinat patents the recorded applicant and inventor 
 # Type of effect
 
 The estimates are **informative suggestive correlations**, not causal effects. They describe how inventive activity was distributed across Bezirke and technologies, and which characteristics are associated with later patenting, conditional on fixed effects. No identification assumptions are therefore required, but the direction of the biases above is discussed when interpreting the results.
-
-# Next steps
-
-- **Milestone 4 (results):** estimate the three specifications, with and without controls and fixed effects; add the Herfindahl index, Gini coefficient and rank correlations; map the applicant geography next to the inventor geography.
-- **Milestone 5 (robustness):** high-confidence matches only; inclusion of records located only at Kreis or Bezirk level; fractional against participation counting; application against publication year; IPC section against IPC class; results without East Berlin; applicant addresses instead of inventor addresses for enterprise patents.
 
 # References {.unnumbered}
