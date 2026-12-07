@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Like He">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 
 <title>Where and when did the GDR invent?</title>
 <style>
@@ -5471,7 +5471,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -5489,7 +5489,7 @@ window.Quarto = {
 <ul>
 <li><strong>RQ1 – Spatial distribution.</strong> Where was patenting concentrated, and how did the regional distribution change over time?</li>
 <li><strong>RQ2 – Technological specialisation.</strong> Did Bezirke specialise in different technologies, and is specialisation related to later patenting?</li>
-<li><strong>RQ3 – Where patents were registered.</strong> Were patents of Kombinate more often registered outside the Bezirk where they were invented than patents of other applicants, and did this change over time?</li>
+<li><strong>RQ3 – Where patents were registered.</strong> How often were the recorded applicant and inventor addresses in different Bezirke for patents filed by Kombinate compared with patents filed by other applicants, and how did this difference change over time?</li>
 </ul>
 </section>
 <section id="economic-model-of-reference" class="level1" data-number="2">
@@ -5669,7 +5669,7 @@ Figure 1: Mechanisms behind the three research questions
 <ul>
 <li><strong>RQ1 – persistence.</strong> Inputs hardly move. A Bezirk that patented much in one decade should also patent much in the next. In the scatter plot of shares, the points should lie close to the 45-degree line. This is consistent with the long-run persistence of regional innovation centres in East Germany <span class="citation" data-cites="fritsch2024">(<a href="#ref-fritsch2024" role="doc-biblioref">Fritsch et al. 2024</a>)</span>.</li>
 <li><strong>RQ2 – path dependence.</strong> Knowledge builds on existing knowledge. A Bezirk with a strong base in some fields finds it easier to produce new patents in those and related fields. Regions are more likely to move into activities that are related to what they already do <span class="citation" data-cites="neffke2011">(<a href="#ref-neffke2011" role="doc-biblioref">Neffke et al. 2011</a>)</span>.</li>
-<li><strong>RQ3 – organisation.</strong> A Kombinat combined its research base, production plants and sales under one management <span class="citation" data-cites="kombinatvo1979">(<a href="#ref-kombinatvo1979" role="doc-biblioref">Ministerrat der DDR 1979</a>)</span>, and its plants were often located in other towns than its headquarters. When the Kombinat filed a patent under its own name, the applicant’s address need not be the place of invention <span class="citation" data-cites="deyle2005">(<a href="#ref-deyle2005" role="doc-biblioref">Deyle and Grupp 2005</a>)</span>. Patents of Kombinate should therefore more often be registered outside the inventors’ Bezirk than patents of single enterprises (VEB) or of inventors who apply themselves.</li>
+<li><strong>RQ3 – organisation.</strong> A Kombinat combined its research base, production plants and sales under one management <span class="citation" data-cites="kombinatvo1979">(<a href="#ref-kombinatvo1979" role="doc-biblioref">Ministerrat der DDR 1979</a>)</span>, and its plants were often located in other towns than its headquarters. When the Kombinat filed a patent under its own name, the applicant’s address need not be the place of invention <span class="citation" data-cites="deyle2005">(<a href="#ref-deyle2005" role="doc-biblioref">Deyle and Grupp 2005</a>)</span>. <span class="citation" data-cites="hipp2024">Hipp, Fritsch, et al. (<a href="#ref-hipp2024" role="doc-biblioref">2024</a>)</span> note that before 1989 the applicant was usually recorded only as the Kombinat or parent company, whose branches were often far from the head office; RQ3 measures how often the recorded applicant and inventor addresses were in different Bezirke. For patents of Kombinate, the two addresses should therefore more often be in different Bezirke than for patents of single enterprises (VEB) or of inventors who apply themselves.</li>
 </ul>
 <p><strong>Can the mechanism be tested directly?</strong> Partly. For RQ3 we compare Kombinate with other applicants and add an interaction with the decade: the gap should grow when Kombinate became the main form of organisation in the 1970s and 1980s. For RQ1 and RQ2 we do not observe the inputs (R&amp;D spending, staff), so the mechanisms cannot be tested directly; we describe whether the patterns are consistent with them.</p>
 </section>
@@ -5707,15 +5707,15 @@ E[P_{r,d+1}] = \exp\left(\beta\,\text{Spec}_{r,d} + \alpha_r + \gamma_d\right)
 \]</span></p>
 <p>where</p>
 <ul>
-<li><span class="math inline">\(\text{Separate}_i\)</span>: 1 if the inventors and the applicant of patent <span class="math inline">\(i\)</span> do not share a Bezirk, 0 otherwise;</li>
+<li><span class="math inline">\(\text{Separate}_i\)</span>: 1 if none of the recorded inventor addresses of patent <span class="math inline">\(i\)</span> is in the Bezirk of the recorded applicant address, 0 otherwise;</li>
 <li><span class="math inline">\(\Lambda(\cdot)\)</span>: logistic function, which keeps the predicted probability between 0 and 1;</li>
 <li><span class="math inline">\(\text{Kombinat}_i\)</span>: 1 if the applicant is a Kombinat; the reference group are all other applicants;</li>
 <li><span class="math inline">\(\beta\)</span>: parameter of interest;</li>
-<li><span class="math inline">\(\ln(\text{nInv}_i)\)</span>: log number of inventors, because more inventors mechanically raise the chance that one of them lives elsewhere; <span class="math inline">\(\delta\)</span> is its coefficient;</li>
+<li><span class="math inline">\(\ln(\text{nInv}_i)\)</span>: log number of inventors, because with more inventors it is more likely that at least one of them lives in the applicant’s Bezirk; <span class="math inline">\(\delta\)</span> is its coefficient;</li>
 <li><span class="math inline">\(\mu_{k(i)}\)</span>: fixed effect of the IPC section <span class="math inline">\(k\)</span> of patent <span class="math inline">\(i\)</span>;</li>
 <li><span class="math inline">\(\tau_{d(i)}\)</span>: fixed effect of the decade <span class="math inline">\(d\)</span> of application.</li>
 </ul>
-<p><span class="math inline">\(\beta &gt; 0\)</span> means that Kombinat patents are more often registered outside the inventors’ Bezirk. A second specification adds the interaction <span class="math inline">\(\text{Kombinat}_i \times \tau_{d(i)}\)</span> to test whether the gap grows over time. A linear probability model is reported as a check.</p>
+<p><span class="math inline">\(\beta &gt; 0\)</span> means that for Kombinat patents the recorded applicant and inventor addresses are more often in different Bezirke. A second specification adds the interaction <span class="math inline">\(\text{Kombinat}_i \times \tau_{d(i)}\)</span> to test how this gap changes over time. A linear probability model is reported as a check.</p>
 </section>
 <section id="sources-of-bias-and-identification" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Sources of bias and identification</h1>
